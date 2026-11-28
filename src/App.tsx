@@ -1,6 +1,6 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, CheckCheck, Info, Menu, MessageCircle, MoreHorizontal, Paperclip, PenSquare, Search, Send, Settings, Smile, Users, Video, X, LogOut } from 'lucide-react'
-import type { Session, User } from '@supabase/supabase-js'
+import type { FormEvent, Session, User } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Message = { id: string; text: string; time: string; own: boolean }
