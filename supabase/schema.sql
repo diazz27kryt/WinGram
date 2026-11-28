@@ -130,24 +130,17 @@ returns boolean
 language sql
 security definer
 set search_path = public
-as $
-  select exists (
-    select 1 from public.conversation_members
-    where conversation_id = p_conversation_id and user_id = auth.uid()
-  );
-$;
+as 'select exists (select 1 from public.conversation_members where conversation_id = p_conversation_id and user_id = auth.uid())';
 
 create or replace function public.touch_conversation_on_message()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
-begin
+as 'begin
   update public.conversations set updated_at = new.created_at where id = new.conversation_id;
   return new;
-end;
-$;
+end;';
 
 drop trigger if exists on_message_created on public.messages;
 create trigger on_message_created
