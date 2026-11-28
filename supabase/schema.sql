@@ -125,6 +125,35 @@ as $$
   order by c.updated_at desc;
 $$;
 
+create or replace function public.is_conversation_member(p_conversation_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.conversation_members
+    where conversation_id = p_conversation_id and user_id = auth.uid()
+  );
+$;
+
+create or replace function public.touch_conversation_on_message()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  update public.conversations set updated_at = new.created_at where id = new.conversation_id;
+  return new;
+end;
+$;
+
+drop trigger if exists on_message_created on public.messages;
+create trigger on_message_created
+  after insert on public.messages
+  for each row execute procedure public.touch_conversation_on_message();
+
 alter table public.profiles enable row level security;
 alter table public.conversations enable row level security;
 alter table public.conversation_members enable row level security;
@@ -142,31 +171,28 @@ create policy "Users update own profile"
 drop policy if exists "Members can view conversations" on public.conversations;
 create policy "Members can view conversations"
   on public.conversations for select to authenticated
-  using (exists (select 1 from public.conversation_members cm
-                 where cm.conversation_id = id and cm.user_id = auth.uid()));
+  using (public.is_conversation_member(id));
 
 drop policy if exists "Members can view membership" on public.conversation_members;
 create policy "Members can view membership"
   on public.conversation_members for select to authenticated
-  using (exists (select 1 from public.conversation_members mine
-                 where mine.conversation_id = conversation_id and mine.user_id = auth.uid()));
+  using (public.is_conversation_member(conversation_id));
 
 drop policy if exists "Members can read messages" on public.messages;
 create policy "Members can read messages"
   on public.messages for select to authenticated
-  using (exists (select 1 from public.conversation_members cm
-                 where cm.conversation_id = messages.conversation_id and cm.user_id = auth.uid()));
+  using (public.is_conversation_member(messages.conversation_id));
 
 drop policy if exists "Members can send messages as themselves" on public.messages;
 create policy "Members can send messages as themselves"
   on public.messages for insert to authenticated
   with check (
     sender_id = auth.uid()
-    and exists (select 1 from public.conversation_members cm
-                where cm.conversation_id = messages.conversation_id and cm.user_id = auth.uid())
+    and public.is_conversation_member(messages.conversation_id)
   );
 
 grant execute on function public.create_direct_conversation(text) to authenticated;
+grant execute on function public.is_conversation_member(uuid) to authenticated;
 grant execute on function public.get_my_conversations() to authenticated;
 grant select on public.profiles, public.conversations, public.conversation_members, public.messages to authenticated;
 grant insert on public.messages to authenticated;
