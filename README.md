@@ -1,48 +1,31 @@
 # WinGram
 
-A dark, classic two-column web messenger.
+WinGram is an Android-first, local-first messenger prototype with a monochrome Liquid Glass interface.
 
-## Stack
+## Alpha 0.3 — offline mode
 
-- React + TypeScript + Vite
-- Supabase Auth
-- Supabase Postgres with Row Level Security
-- Supabase Realtime for live messages
+- Local demo chats and personal-message UI
+- Create local chats and groups (stored on this device only)
+- Create channels and publish local posts
+- Editable profile and username
+- Gift catalogue and local gift history
+- NFT-style collection showcase (demo items only; no blockchain or token ownership)
+- Dark/light theme and accent color settings
+- Local persistence through device browser storage
 
-## Alpha 0.2 setup
+## Important limitations
 
-1. Create a project at [Supabase](https://supabase.com/dashboard).
-2. Open **SQL Editor** in the Supabase dashboard.
-3. Run the complete contents of [supabase/schema.sql](supabase/schema.sql).
-4. In Supabase, open **Project Settings → API** and copy the Project URL and the public anon/publishable key.
-5. For local development, copy `.env.example` to `.env.local` and fill in:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-6. Install and start:
+This build has **no backend or network messaging**. Messages, channels, contacts, gifts and profile data are local to the current installation. Other people cannot receive messages yet. Gift items and NFT cards are visual demos, not transferable assets or real blockchain NFTs. Calls, push notifications, file transfer, accounts, cloud sync and end-to-end encryption require a later server-backed phase.
+
+## Android APK
+
+GitHub Actions builds a debug APK on every push to `main` and uploads it as the `WinGram-Android-APK` artifact. Open the repository's Actions tab, select the latest **Build WinGram APK** run, and download the artifact.
+
+## Development
 
 ```bash
 npm install
-npm run dev
+npm run build
 ```
 
-For a deployed Vite site, add the same two variables to the hosting provider's environment settings and redeploy.
-
-**Important:** only use the public anon/publishable key in browser environment variables. Never put the Supabase `service_role` key in this frontend repository.
-
-## Included in Alpha 0.2
-
-- Email and password sign-up / sign-in
-- Unique username profile
-- Find another user by username
-- Create or reopen a direct conversation
-- Persist messages in Postgres
-- Receive new messages through Supabase Realtime
-- Row Level Security policies for profiles, conversations, memberships and messages
-
-Email confirmation may be enabled in Supabase Auth. If enabled, a new user must confirm their email before signing in.
-
-## Current limitations
-
-- Supabase project credentials still need to be configured by the project owner.
-- No group chats, file uploads, calls, push notifications or WinAI yet.
-- The current app loads the latest 300 messages in an open conversation.
+The Android project is generated in CI with Capacitor. App ID: `com.wingram.messenger`.
